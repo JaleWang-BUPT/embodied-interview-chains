@@ -60,6 +60,12 @@ p,li,.note{overflow-wrap:anywhere}
 <p><b>本卷追问模式</b>（来自调研结论）：</p>
 <ol><li><b>数据怎么来 → 时间怎么对齐 → 标签到底是什么 → 怎么验证</b>：会采不等于能训，时间戳和标签语义错一层，模型会稳定地学错。</li><li><b>给症状 → 先分层 → 再测量 → 最后改</b>：摔倒、死机、掉压、卡顿都先保留故障现场；没有证据就换参数，通常只会把问题藏起来。</li><li><b>方案 → 带宽/时延/缓存数字核对</b>：波特率、帧长、中断频率、缓冲区必须能当场估算，不接受「换 DMA 就好了」。</li><li><b>训练侧 ↔ 执行侧对账</b>：目标指令、实测状态、action chunk、底层实际执行不是同一个量；真机问题常出在它们之间的接口。</li><li><b>修复 → 如何证明修好了</b>：时间对齐做事件回放，电源问题做空载/带载对比，步态问题做单关节与悬空试验，卡顿问题看端到端时间线。</li></ol>
 <hr>
+<h2>小白先读：一条遥操作数据如何变成训练样本？</h2>
+<p>一次 episode 是从任务开始到结束的一段记录：人发出操作指令，机器人执行，系统同时保存图像、状态、动作、任务标签和时间。训练样本不是把同一行数据随便拼起来，而是要明确“这张图拍摄时，机器人处于什么状态，接下来执行的是哪个动作”。</p>
+<p><b>时间对齐例子</b>：相机在 1.000 秒曝光，关节状态在 1.005 秒采样，动作命令在 1.020 秒下发。它们不是同一事件；先确认各时间戳的时钟、含义和同步误差，再按数据契约匹配。对连续状态可以在合理条件下插值；对夹爪开关和控制模式这类离散事件，需要按事件语义对齐。拍照曝光时间与图片到达计算机的时间也可能不同。</p>
+<p><b>动作标签要说清楚</b>：目标关节位置、实测关节位置和遥操作手柄输入是三种不同量。每个字段要写维度顺序、单位、坐标系、绝对值还是增量、控制频率、标定版本，以及缺失值怎么处理。先用已知轨迹做转换和反转换，再把结果叠加到日志中检查，能及时发现通道顺序或符号错误。</p>
+<p><b>数据划分</b>：同一条演示切出的相邻窗口十分相似，若随机把窗口分到训练和测试，会让评测偏乐观。应至少按 episode 划分；想评估新物体、新地点或新操作者，再按相应层级留出。成功演示告诉模型目标行为，失败和恢复数据能补充分布，但是否纳入训练要和标签、训练目标一起设计。</p>
+<p><b>面试排障四句话</b>：先描述现象和可复现条件；列出两三个可能层级；对每个假设给一个能区分它的观测；最后说明怎样验证修复。例如抓取总偏左，先比相机图像和坐标变换，再检查动作单位与执行日志，不要一上来就改学习率。先看 C01 的数据契约，再看对应真机故障链。</p>
 <details class="chain" id="c01">
 <summary><span class="lv lv-l2">L2</span> <span class="freq">〔整理〕</span> <b>C01</b> · 机器人学习的数据怎么采？采哪些信息？</summary>
 <p><b>答</b>：先从训练样本反推采集契约，而不是先开相机。每条 episode 至少记录：任务/成功判据、各相机原始帧与曝光时间、机器人关节位置/速度/力矩或电流、末端位姿、夹爪、力/触觉、操作者输入、下发指令、控制模式、错误码与安全事件。所有流带<b>同一时钟域的单调时间戳</b>、单位、坐标系、设备/标定版本和 episode 边界；原始数据只追加不覆盖，清洗结果另存并可回溯。</p>
@@ -216,6 +222,6 @@ p,li,.note{overflow-wrap:anywhere}
 <p><b>频次计数规则</b>：本卷只对直接核对原始文本的 C02/C12 展示🔥×1。C01/C05 为整理，C04 的 UMI 比较为推断扩展；C03/C10 仅保存搜索索引范围，不报当前可读频次。C06–C09 只有题单笔记，全链降为推断练习。C11 为实录与整理的分层拼接。详见 <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/research/sources-vol3.md" target="_blank" rel="noopener">题源记录</a>。</p>
 <p><b>边界说明</b>：本卷排障答案给的是跨平台诊断框架，不替代具体机器人/MCU/驱动器手册。尤其是 RAM 复位保持、watchdog 预警、通信电气限制与安全停机行为，必须以目标硬件 reference manual 和团队安全规范为准。</p><nav class="volume-nav"><a href="./vol2_rl_motion.html">← 上一卷</a><a href="./index.html">全部七卷</a><a href="./vol4_deployment_systems.html">下一卷 →</a><a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/volumes/vol3_data_teleop_debug.md" target="_blank" rel="noopener">Markdown 源文</a></nav>
 </main>
-<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-10-26</div></footer>
+<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-12-02</div></footer>
 </body>
 </html>

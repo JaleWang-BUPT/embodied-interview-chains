@@ -60,6 +60,12 @@ p,li,.note{overflow-wrap:anywhere}
 <p><b>本卷追问模式</b>：</p>
 <ol><li><b>算法名→前提→噪声→验证</b>：会调用 PnP 不代表知道坐标、畸变和外点如何处理。</li><li><b>论文结论→代码里的近似→并行实现</b>：高斯 tile 覆盖和四维插值会追到具体边界条件。</li><li><b>项目名词→数据流→“到底能做什么”</b>：不同领域的面试官也会通过输入输出检查自洽性。</li></ol>
 <hr>
+<h2>小白先读：相机里的像素怎样变成机器人能用的位置？</h2>
+<p>相机图像给的是二维像素位置；机器人抓取通常还需要物体相对机器人基座的三维位置。一个像素如果没有深度或其他几何约束，通常对应空间中的一条射线，而不是唯一三维点。深度相机、多视角、已知几何和运动信息是获得三维约束的不同方式。</p>
+<p><b>内参与外参</b>：内参描述相机如何把相机坐标中的点投影到像素，如焦距和主点；外参描述两个坐标系之间的旋转和平移。记 $T_{AB}$ 为把 B 坐标中的点变到 A 坐标，则 $p_A=T_{AB}p_B$；用齐次坐标时 $p$ 是四维向量。写矩阵前先标清方向，变换顺序不能随意交换。相机标定还需要考虑镜头畸变，见 <a href="https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html" target="_blank" rel="noopener">OpenCV 相机标定教程</a>。</p>
+<p><b>手眼标定直觉</b>：如果相机装在机械臂末端，需要知道相机相对末端的固定变换；如果相机固定在外部，需要知道相机与机器人基座的关系。通过多组姿态和观测求变换，随后用未参与拟合的姿态验证。重投影误差小表示像素拟合较好，还应检查机器人工作空间内的三维误差。</p>
+<p><b>SLAM 做什么</b>：机器人边移动边估计自身位置，并构建或维护环境表示。视觉或激光观测会有噪声、遮挡和数据关联错误；闭环检测和优化可减小累计漂移，但实际效果依赖场景、传感器和算法。定位、地图精度和任务抓取精度是不同指标。</p>
+<p><b>面试回答框架</b>：说输入、输出、核心假设，再讲误差来源与验证。被问标定时先画相机、末端、基座三个坐标系，标箭头方向；被问 PnP 时说明需要三维点、二维对应点与相机内参。先读 C01 标定，再按研究方向读重建与项目链。</p>
 <details class="chain" id="c01">
 <summary><span class="lv lv-l2">L2</span> <span class="freq">〔推断·题单原源待核〕</span> <b>C01</b> · 张氏标定依赖什么假设，不满足会怎样？</summary>
 <p><b>答</b>〔推断〕：经典方法用不同姿态的平面标定板，从平面到图像的单应关系求内参初值，再联合优化畸变和外参。需要已知且稳定的板上几何、多样的倾斜姿态、合理成像模型和可靠角点；板弯曲、只做正对平移、模糊、滚动快门或焦距变化会使参数有偏或病态。不能只看整体重投影误差，还应留出新视角并检查实际空间精度。</p>
@@ -97,6 +103,6 @@ p,li,.note{overflow-wrap:anywhere}
 <h2>题源说明</h2>
 <p>C02/C03 来自同一作者不同场次，各链内部计独立来源×1，不相加成同一主题的×2。C01 只剩题单，无原文外证，全链标推断。完整存证与技术来源见 <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/research/sources-vol6.md" target="_blank" rel="noopener">卷六题源</a>。</p><nav class="volume-nav"><a href="./vol5_project_defense.html">← 上一卷</a><a href="./index.html">全部七卷</a><a href="./vol7_coding_appendix.html">下一卷 →</a><a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/volumes/vol6_perception_slam.md" target="_blank" rel="noopener">Markdown 源文</a></nav>
 </main>
-<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-10-26</div></footer>
+<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-12-02</div></footer>
 </body>
 </html>

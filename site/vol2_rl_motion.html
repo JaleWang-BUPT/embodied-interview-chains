@@ -59,6 +59,12 @@ p,li,.note{overflow-wrap:anywhere}
 <p><b>本卷追问模式</b>（编者对已收录主题的归纳，不代表公司固定考法）：</p>
 <ol><li><b>公式 → 合法性 → 缺陷 → 补救 → 场景选型</b>：策略梯度链、GAE 链的标准路径——写得出公式只算入场，可进一步检查"为什么能这么推、有什么毛病"</li><li><b>概念 → 参数 → "这个数怎么定的"</b>：λ、Q/R、域随机化范围、窗口大小——用数值依据检验概念，GAE 链直接当场算</li><li><b>给症状、定根因、再要方案</b>：policy loss 震荡 value loss 平稳、仿真完美真机震荡——排障题按信息增益排序作答</li><li><b>方案 → 备择对比 → "为什么不用现成的"</b>：臂角法 vs Pinocchio/KDL、LADRC vs PID、qpOASES vs OSQP</li><li><b>结果 → 怎么验证</b>：辨识后检查"新轨迹上怎么验证"、用具体参数追溯个人工作——卷五"真实性核验"在运控方向的高发形态</li></ol>
 <hr>
+<h2>小白先读：强化学习与控制在做什么？</h2>
+<p>把机器人想象成反复练习走路：机器人根据观察选动作，环境产生下一次观察和奖励，算法利用许多次交互改进策略。奖励是一次反馈；回报是未来奖励的累计；策略回答“当前怎么做”；价值函数估计“从这里继续做，未来可能获得多少回报”。<a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro.html" target="_blank" rel="noopener">强化学习基础概念</a>有完整的交互定义。</p>
+<p><b>一个算例</b>：某次三步奖励是 1、0、2，折扣因子为 0.9，从第一步看的回报是 $1+0.9\times0+0.9^2\times2=2.62$。折扣使较远奖励权重变小；它不是成功率，也不直接等于一次动作的好坏。优势函数把某个动作的表现与参考价值比较；优势估计依赖数据和价值模型，不是真值标签。</p>
+<p><b>控制从哪入手</b>：目标位置与实际位置的差叫误差。PID 中 P 对当前误差响应，I 累积误差，D 利用误差变化趋势；参数太激进、采样/执行延迟或饱和，都可能导致震荡。先确认传感器与单位、单关节响应和控制频率，再讨论增益，不能只凭“抖动”就断定某个参数错了。</p>
+<p><b>仿真到真机</b>：仿真可以批量采样，但摩擦、接触、质量、执行延迟和传感噪声与真实机器人可能不同。域随机化是在训练时改变一组参数，提高策略对变化的适应机会；范围和分布要有依据，它不保证对所有真机都有效。对比时记录同一任务的成功率、姿态误差、控制周期和失败原因。</p>
+<p><b>面试先这样答</b>：说清观察、动作、奖励、训练数据来自哪里，再解释算法更新谁、部署时输出什么。被问 PPO 时先讲“用采样数据更新策略，并约束策略更新幅度的目标设计”，再按约定解释概率比和裁剪；不要把裁剪说成对每个参数更新都有严格保证。建议先读 C01、C03 和与自己方向相关的控制链。</p>
 <details class="chain" id="c01">
 <summary><span class="lv lv-l2">L2</span> <span class="freq">〔推断·历史题单待核〕</span> <b>C01</b> · 写出策略梯度公式。为什么能对期望求导？</summary>
 <p><b>答</b>〔推断·工程作答〕：以有限时域折扣目标 $J=\mathbb E[\sum_t\gamma^t r_t]$ 为例，令 $G_t=\sum_{k=t}^{T-1}\gamma^{k-t}r_k$，则 $\nabla J=\mathbb E[\sum_t\gamma^t\nabla\log\pi_\theta(a_t|s_t)G_t]$。环境转移不依赖策略参数，利用log导数与因果性推导；还需可微、支撑与交换求导/积分等条件。也可把折扣吸收到访问分布，必须说明约定。</p>
@@ -244,6 +250,6 @@ p,li,.note{overflow-wrap:anywhere}
 <p>历史调研曾记录8帖“已删”，但没有取得独立第三方快照，不能用本仓库自记证明公司归属或现场连续追问。本轮将仅靠历史题单的C01/C05/C07/C08/C10/C15/C16降为推断练习，撤销无法复核的频次；其他链也仅认可来源记录中明确定位的主题，具体工程扩展逐层标推断。</p>
 <p>本轮先前已读的Cg复盘与当前重请求404、canonical导航外壳与sourceSSR变体正文可读等访问差异，都写入 <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/research/sources-vol2.md" target="_blank" rel="noopener">卷二题源</a>。一次访问状态不保证持续可读；HTTP200也不等于有正文。易错项均为编者工程归纳，不代表候选人真实失误。</p><nav class="volume-nav"><a href="./vol1_vla_il.html">← 上一卷</a><a href="./index.html">全部七卷</a><a href="./vol3_data_teleop_debug.html">下一卷 →</a><a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/volumes/vol2_rl_motion.md" target="_blank" rel="noopener">Markdown 源文</a></nav>
 </main>
-<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-10-26</div></footer>
+<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-12-02</div></footer>
 </body>
 </html>

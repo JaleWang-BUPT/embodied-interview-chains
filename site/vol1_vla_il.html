@@ -59,6 +59,13 @@ p,li,.note{overflow-wrap:anywhere}
 <p><b>本卷追问模式</b>（编者对历史调研主题的归纳，不是面试频率统计）：</p>
 <ol><li><b>数字怎么定的</b>：chunk size、插值窗口 N、推理步数、显存——用数值依据检查概念</li><li><b>给症状、定根因</b>：复现慢/抖动、真机成功率低、训练 loss 降但效果差，可用来检查跨层接口</li><li><b>训练侧↔部署侧跨层</b>：训练问题也需要检查"真机上跑起来会怎样"</li><li><b>方案→备择对比</b>：为什么不用 X（现成库 / 另一种 action head）</li><li><b>诚实边界</b>：没做过的层直说"没做过+怎么排查"，比编造安全</li></ol>
 <hr>
+<h2>小白先读：一台机器人怎样学会拿杯子？</h2>
+<p>先看完整闭环：相机拍到桌面，机器人读取关节状态和“把杯子放到托盘”的指令；策略据此产生动作；控制器执行一小段，传感器再返回新画面。<b>观察 → 决策 → 执行 → 再观察</b>就是闭环。只生成一次动作并一直执行叫开环；开放多久，需要看动作有效期和反馈需要。</p>
+<p><b>先弄清四个词</b>：观察是机器人能读到的信息，例如图片和关节角；状态是描述系统的变量，但机器人未必能完整观察它；动作是发给控制接口的指令，可能是关节目标、末端位姿或速度；策略是根据观察选择动作的规则。例子：杯子被手遮挡时，当前图片可能看不到杯子，机器人的观察就不等于完整世界状态。</p>
+<p><b>模仿学习怎么训练</b>：人通过遥操作完成若干次任务，采集观察与示范动作，把配对数据交给模型学习。行为克隆（BC）是常见的监督学习方式。数据中的相机视角、关节顺序、动作单位、时间对齐必须跟部署接口一致；否则即使损失下降，机器人也可能学错对应关系。</p>
+<p><b>VLM、VLA 和动作块</b>：VLM处理视觉和语言；VLA进一步输出机器人动作。action chunk 是一次预测的多步动作，例如50个动作点按50Hz执行覆盖1秒，但系统可以只执行前10步就重新预测；所以动作点频率、模型调用频率和电机控制频率不是同一个数字。ACT以动作块做模仿学习；Diffusion Policy通过条件去噪生成动作序列；π0用视觉语言主干和连续动作专家。看原理可从 <a href="https://arxiv.org/abs/2304.13705" target="_blank" rel="noopener">ACT 论文</a>、<a href="https://arxiv.org/abs/2303.04137" target="_blank" rel="noopener">Diffusion Policy 论文</a>、<a href="https://arxiv.org/abs/2410.24164" target="_blank" rel="noopener">π0 论文</a>入手。</p>
+<p><b>面试答题模板</b>：先说输入输出，再讲训练数据和目标，接着解释部署时如何执行，最后给一个局限或验证办法。被问“为什么用chunk”时，可以答：联合预测多步能利用时间结构、减少逐步生成的调用；但执行前缀太长会让反馈变旧，应比较不同前缀的成功率和延迟。没做过的细节直接说“我没有实测，会先核对动作语义、频率和时间戳”。</p>
+<p><b>从哪里开始练</b>：先答 C01 的输入输出，再读 C06 的 ACT、C08 的执行频率；能用自己的话画出一次采集和执行流程后，再深入 flow matching 与模型结构。以上是编者入门讲解，不计新增实录或问答节点。</p>
 <details class="chain" id="c01">
 <summary><span class="lv lv-l1">L1</span> <span class="freq">〔推断·历史题单待核〕</span> <b>C01</b> · VLA 的输入和输出分别是什么？</summary>
 <p><b>答</b>〔推断·工程作答〕：VLA把视觉、语言信息映射到机器人动作。常见输入是相机图像、语言指令，部分模型还接本体状态；输出可为离散动作token或连续action chunk。模型调用频率、chunk内动作采样频率与底层伺服频率是三个量：π0的50Hz动作序列不代表每秒推理50次。动作表示、坐标系、单位和控制接口须逐模型核对。</p>
@@ -274,6 +281,6 @@ p,li,.note{overflow-wrap:anywhere}
 <p>本轮保留17链/53节点的学习结构，但撤去无法逐层核实的旧频次。C08/C11保留offerseed公开问题的主题锚点，C12保留Cgxiaoxin复盘的插值主题；它们的工程展开与题目重排逐层标推断。其余链只有历史题单/旧博客引用，未取得足够独立原题证据，全链按推断练习，不声称某公司真实考过。</p>
 <p>旧引用、可核验锚点与技术资料见 <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/research/sources-vol1.md" target="_blank" rel="noopener">卷一题源</a>。易错项均为编者工程归纳，不代表原帖候选人的现场失误。旧版审查和题单保留供追溯，不能覆盖本次新稿。</p><nav class="volume-nav"><a href="./index.html">全部七卷</a><a href="./vol2_rl_motion.html">下一卷 →</a><a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/volumes/vol1_vla_il.md" target="_blank" rel="noopener">Markdown 源文</a></nav>
 </main>
-<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-10-26</div></footer>
+<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-12-02</div></footer>
 </body>
 </html>

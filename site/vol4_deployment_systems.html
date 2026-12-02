@@ -60,6 +60,12 @@ p,li,.note{overflow-wrap:anywhere}
 <p><b>本卷追问模式</b>：</p>
 <ol><li><b>定义→计算→精度损失→验证</b>：量化参数和结构体大小都需要能现场算。</li><li><b>能跑→为什么慢→哪一段慢→改完是否真变好</b>：分别报告预热、稳态、尾延迟与闭环结果。</li><li><b>资源优化→控制是否按时运行</b>：推理吞吐提升必须同时检查控制 deadline。</li><li><b>抽象概念→生命周期</b>：智能指针、DMA、Socket 和 ROS 消息都要说清谁分配、谁释放、谁等待。</li></ol>
 <hr>
+<h2>小白先读：模型跑起来，为什么机器人还可能反应慢？</h2>
+<p>一次动作经过相机采集、图像预处理、模型推理、动作后处理、通信和控制器执行。面试中的“延迟”要先问清起点和终点：只测 GPU 前向，不能代表从拍照到动作生效的总延迟；吞吐是单位时间处理多少任务，也不同于单次响应时间。</p>
+<p><b>算一算</b>：假设采集、预处理、推理和通信顺序耗时分别为 20、10、80、10 毫秒，一次响应约 120 毫秒；如果控制器按 50Hz 消费动作，每个控制点间隔 20 毫秒。模型 120 毫秒出一块动作，不意味着电机只能 8.3Hz 工作，但必须说明队列、动作时间对齐和耗尽时行为。若阶段并行，不能简单把所有平均耗时相加当真实端到端值。</p>
+<p><b>量化与显存</b>：把浮点映射到低位整数可降低部分存储和计算成本，量化会带来舍入、范围截断等误差；最终速度取决于硬件、算子和数据转换。参数量乘每参数字节数只是权重大小，峰值还要算激活、缓存和运行时工作区。面试中最好说“在指定设备和输入上测峰值”，而不是只报理论数字。</p>
+<p><b>性能怎么量</b>：分别记录首次加载、预热后的中位数和尾延迟，标注设备、精度、图像数、batch、采样步数和计时边界。GPU 任务可能异步执行，计时时要正确同步。优化后同时观察任务效果、内存和控制周期，单次 forward 变快不保证机器人成功率提高。</p>
+<p><b>答题顺序</b>：先画数据流，再标各阶段耗时和资源，确定瓶颈后提出优化，最后说验证指标。建议从 C01 量化、C03 推理与控制频率，再到线程和通信链；涉及系统故障时把超时、断连和回退策略说清楚。</p>
 <details class="chain" id="c01">
 <summary><span class="lv lv-l2">L2</span> <span class="freq">〔实录+索引存证〕</span> <b>C01</b> · INT8 量化如何把浮点数映射成整数？</summary>
 <p><b>答</b>：仿射量化为 $q=\mathrm{clip}(\mathrm{round}(x/s)+z,q_{\min},q_{\max})$，反量化 $\hat x=s(q-z)$。$s>0$ 是 scale，$z$ 是 zero-point；用校准分布/训练确定动态范围，再权衡舍入误差与截断误差。权重、激活可采用不同粒度和精度；最终是否提速取决于目标后端是否有相应整数 kernel，以及转换/回退成本。</p>
@@ -204,6 +210,6 @@ p,li,.note{overflow-wrap:anywhere}
 <p>本卷原帖、作者动态、搜索索引分别注明，未取回正文的页面不称“当前可读”。C13 无独立原帖证据，全链标推断；C07 前两层也按推断。完整状态见 <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/research/sources-vol4.md" target="_blank" rel="noopener">卷四题源</a>。</p>
 <p>技术校核参考：<a href="https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/work-with-quantized-types.html" target="_blank" rel="noopener">TensorRT 量化文档</a>、<a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html" target="_blank" rel="noopener">CUDA Best Practices</a>、<a href="https://design.ros2.org/articles/qos.html" target="_blank" rel="noopener">ROS 2 QoS 设计</a>、<a href="https://docs.kernel.org/core-api/workqueue.html" target="_blank" rel="noopener">Linux workqueue</a>。技术文档不计面经频次。</p><nav class="volume-nav"><a href="./vol3_data_teleop_debug.html">← 上一卷</a><a href="./index.html">全部七卷</a><a href="./vol5_project_defense.html">下一卷 →</a><a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/volumes/vol4_deployment_systems.md" target="_blank" rel="noopener">Markdown 源文</a></nav>
 </main>
-<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-10-26</div></footer>
+<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="https://github.com/JaleWang-BUPT/embodied-interview-chains/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 2026-12-02</div></footer>
 </body>
 </html>
