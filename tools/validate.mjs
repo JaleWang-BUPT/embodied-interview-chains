@@ -1,16 +1,17 @@
 import { analyzeVolume, loadReviews, read, reviewStatus, volumeFiles } from './content.mjs';
 
 let failures = 0, chains = 0, nodes = 0;
-const reviews = loadReviews();
+const requireReviewed = process.argv.includes('--require-reviewed');
+const reviews = requireReviewed ? loadReviews() : [];
 for (const file of volumeFiles()) {
   const path = `volumes/${file}`;
   const stats = analyzeVolume(read(path).toString());
-  const status = reviewStatus(path, reviews);
+  const status = requireReviewed ? reviewStatus(path, reviews) : null;
   const problems = [...stats.errors];
-  if (process.argv.includes('--require-reviewed') && status.kind !== 'pass') {
+  if (requireReviewed && status.kind !== 'pass') {
     problems.push(`${status.label}: ${(status.stale || []).join(', ')}`);
   }
-  console.log(`${file}: ${stats.chains}链/${stats.nodes}节点 · ${status.label}`);
+  console.log(`${file}: ${stats.chains}链/${stats.nodes}节点${status ? ` · ${status.label}` : ''}`);
   for (const error of problems) console.error(`  ERROR: ${error}`);
   failures += problems.length;
   chains += stats.chains;

@@ -4,112 +4,43 @@
       "file": "vol1_vla_il.html",
       "title": "卷一 · VLA 与模仿学习 · 追问链",
       "chains": 24,
-      "nodes": 87,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/vol1_round3.json",
-        "stale": [
-          "volumes/vol1_vla_il.md",
-          "research/sources-vol1.md",
-          "WORKFLOW.md"
-        ]
-      }
+      "nodes": 87
     },
     {
       "file": "vol2_rl_motion.html",
       "title": "卷二 · 强化学习与运动控制 · 追问链",
       "chains": 19,
-      "nodes": 85,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/vol2_round5.json",
-        "stale": [
-          "volumes/vol2_rl_motion.md",
-          "research/sources-vol2.md",
-          "WORKFLOW.md"
-        ]
-      }
+      "nodes": 85
     },
     {
       "file": "vol3_data_teleop_debug.html",
       "title": "卷三 · 数据 · 遥操作 · 真机排障 · 追问链",
       "chains": 17,
-      "nodes": 66,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/vol3_round2.json",
-        "stale": [
-          "WORKFLOW.md",
-          "volumes/vol3_data_teleop_debug.md",
-          "research/sources-vol3.md"
-        ]
-      }
+      "nodes": 66
     },
     {
       "file": "vol4_deployment_systems.html",
       "title": "卷四 · 部署与系统 · 追问链",
       "chains": 15,
-      "nodes": 64,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/vol4_round3.json",
-        "stale": [
-          "WORKFLOW.md",
-          "volumes/vol4_deployment_systems.md",
-          "research/sources-vol4.md"
-        ]
-      }
+      "nodes": 64
     },
     {
       "file": "vol5_project_defense.html",
       "title": "卷五 · 项目深挖防御指南 · 追问链",
       "chains": 11,
-      "nodes": 40,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/vol5_round2.json",
-        "stale": [
-          "WORKFLOW.md",
-          "volumes/vol5_project_defense.md"
-        ]
-      }
+      "nodes": 40
     },
     {
       "file": "vol6_perception_slam.html",
       "title": "卷六 · 三维感知与 SLAM · 追问链",
       "chains": 3,
-      "nodes": 18,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/vol6_round2.json",
-        "stale": [
-          "WORKFLOW.md",
-          "volumes/vol6_perception_slam.md"
-        ]
-      }
+      "nodes": 18
     },
     {
       "file": "vol7_coding_appendix.html",
       "title": "附录 · 手撕追问链",
       "chains": 9,
-      "nodes": 34,
-      "status": {
-        "kind": "stale",
-        "label": "内容已变更 · 待复检",
-        "record": "research/reviews/appendix_round5.json",
-        "stale": [
-          "WORKFLOW.md",
-          "volumes/vol7_coding_appendix.md",
-          "research/sources-appendix.md",
-          "research/sources-vol2.md"
-        ]
-      }
+      "nodes": 34
     }
   ],
   "totals": {

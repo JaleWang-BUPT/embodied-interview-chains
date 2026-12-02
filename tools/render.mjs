@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { analyzeVolume, loadReviews, reviewStatus, volumeFiles } from './content.mjs';
+import { analyzeVolume, volumeFiles } from './content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -118,38 +118,35 @@ function page(title, body, rel) {
 <main>
 ${body}
 </main>
-<footer><div>公开面经、整理与推断练习分档标注 · 题源限制与审查范围见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="${REPO}/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 ${new Date().toISOString().slice(0, 10)}</div></footer>
+<footer><div>公开面经、整理与推断练习分档标注 · 题源限制见各链和记录 · 公式排版使用 MathJax，折叠无需 JavaScript · <a href="${REPO}/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · 渲染于 ${new Date().toISOString().slice(0, 10)}</div></footer>
 </body>
 </html>`;
 }
 
 const files = volumeFiles();
 const vols = [];
-const reviews = loadReviews();
-const reviewBadge = status => `<div class="review ${status.kind}">${esc(status.label)}${status.record ? ` · <a href="${REPO}/blob/main/${status.record}" target="_blank" rel="noopener">审查记录与范围</a>` : ''}</div>`;
 for (const [i, f] of files.entries()) {
   const md = readFileSync(join(volDir, f), 'utf8');
   const titleLine = (md.match(/^# (.+)$/m) || ['', basename(f, '.md')])[1];
   const { chains, nodes, errors } = analyzeVolume(md);
   if (errors.length) throw new Error(`${f}: ${errors.join('; ')}`);
-  const status = reviewStatus(`volumes/${f}`, reviews);
   const links = `<nav class="volume-nav">${i ? `<a href="./${files[i-1].replace(/\.md$/, '.html')}">← 上一卷</a>` : ''}<a href="./index.html">全部七卷</a>${i+1<files.length ? `<a href="./${files[i+1].replace(/\.md$/, '.html')}">下一卷 →</a>` : ''}<a href="${REPO}/blob/main/volumes/${f}" target="_blank" rel="noopener">Markdown 源文</a></nav>`;
   let chainNumber = 0;
   const body = renderBody(md.replace(/^> 审查状态：.*\n/m, '')).replace(/<details class="chain">/g,
     () => `<details class="chain" id="c${String(++chainNumber).padStart(2, '0')}">`);
-  const html = page(titleLine, reviewBadge(status) + links + body + links, './index.html');
+  const html = page(titleLine, links + body + links, './index.html');
   const outName = f.replace(/\.md$/, '.html');
   writeFileSync(join(siteDir, outName), html);
-  vols.push({ file: outName, title: titleLine, chains, nodes, status });
+  vols.push({ file: outName, title: titleLine, chains, nodes });
   console.log(`rendered ${outName}: ${chains} 链 / ${nodes} 节点`);
 }
 
-const cards = vols.map(v => `<div class="card"><h2><a href="./${v.file}">${inline(v.title)}</a></h2><div class="meta">${v.chains} 条追问链 · ${v.nodes} 个问答节点</div>${reviewBadge(v.status)}</div>`).join('\n');
+const cards = vols.map(v => `<div class="card"><h2><a href="./${v.file}">${inline(v.title)}</a></h2><div class="meta">${v.chains} 条追问链 · ${v.nodes} 个问答节点</div></div>`).join('\n');
 const totals = vols.reduce((sum, v) => ({ chains: sum.chains + v.chains, nodes: sum.nodes + v.nodes }), { chains: 0, nodes: 0 });
 const idxBody = `
 <h1>具身智能面试追问链</h1>
 <p class="meta">${vols.length} 卷 · ${totals.chains} 条追问链 · ${totals.nodes} 个问答节点</p>
-<div class="note">主问 → 追问 → 深挖。先自己答，再展开对照，合上后复述整条链。<br>区分公开实录、整理、索引/历史存证和推断练习；公司归属与频次不超出证据。链内细化或重排另行注明。<br>审查状态按最新记录及文件 SHA-256 计算，修改内容后不会沿用旧 PASS；PASS 不代表面试经历真实性认证。</div>
+<div class="note">主问 → 追问 → 深挖。先自己答，再展开对照，合上后复述整条链。<br>区分公开实录、整理、索引/历史存证和推断练习；公司归属与频次不超出证据。链内细化或重排另行注明。</div>
 ${cards}`;
 writeFileSync(join(siteDir, 'index.html'), page('具身智能面试追问链 · 卷目录', idxBody, './index.html'));
 writeFileSync(join(siteDir, 'manifest.json'), JSON.stringify({ volumes: vols, totals }, null, 2) + '\n');
